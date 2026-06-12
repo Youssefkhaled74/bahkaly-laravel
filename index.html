@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإحصائيات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            padding: 30px;
+            background-color: #f9f9f9;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 chart-container">
+                <h5 class="text-center">الأعضاء (بـ الآلاف)</h5>
+                <canvas id="barChart" height="200"></canvas>
+            </div>
+            <div class="col-md-8 chart-container">
+                <h5 class="text-center">الوقف - التبرعات</h5>
+                <canvas id="lineChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const barChart = new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+                datasets: [{
+                    label: 'الأعضاء',
+                    data: [600, 500, 600, 300, 200, 700],
+                    backgroundColor: '#81C784'
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        const lineChart = new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+                datasets: [
+                    {
+                        label: 'الوارد',
+                        data: [1200, 900, 1000, 700, 1200, 400, 800, 1000, 900, 1100, 1200, 1300],
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'transparent',
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    },
+                    {
+                        label: 'الصادر',
+                        data: [1500, 1000, 800, 900, 600, 200, 900, 1100, 950, 980, 1000, 1020],
+                        borderColor: '#3f51b5',
+                        backgroundColor: 'transparent',
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            font: { family: 'Cairo', size: 14 }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

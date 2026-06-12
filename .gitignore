@@ -1,0 +1,13 @@
+/vendor/
+/node_modules/
+/.env
+/.env.*
+!.env.example
+/storage/framework/cache/data/
+/storage/framework/sessions/
+/storage/framework/views/
+/storage/logs/*
+!/storage/logs/.gitkeep
+.DS_Store
+Thumbs.db
+/app/Http/ServicesLayer/FairbaseServices/
