@@ -41,18 +41,10 @@ class CompositionController extends Controller
 
     public function store(Request $request)
     {
-        $fileErrors = [];
-        if ($request->hasFile('book') && !$request->file('book')->isValid()) {
-            $code = $request->file('book')->getError();
-            $fileErrors[] = 'book: ' . $this->uploadErrorMsg($code);
-        }
-        if ($request->hasFile('cover') && !$request->file('cover')->isValid()) {
-            $code = $request->file('cover')->getError();
-            $fileErrors[] = 'cover: ' . $this->uploadErrorMsg($code);
-        }
-        if ($fileErrors) {
-            return responseJson(400, "Upload Error", implode(' | ', $fileErrors));
-        }
+        $err = $this->checkUploadedFile('book', 'required|file|mimes:pdf,doc,docx|max:51200');
+        if ($err) return $err;
+        $err = $this->checkUploadedFile('cover', 'required|file|mimes:jpg,jpeg,png,webp|max:5120');
+        if ($err) return $err;
 
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:254',
@@ -60,6 +52,9 @@ class CompositionController extends Controller
             'cover' => 'required|file|mimes:jpg,jpeg,png,webp|max:5120',
             'book' => 'required|file|mimes:pdf,doc,docx|max:51200',
             'type' => 'required|in:1,2',
+        ], [
+            'book.uploaded' => 'The book file upload failed. Check server upload_max_filesize / post_max_size, or the file may be corrupted.',
+            'cover.uploaded' => 'The cover image upload failed. Check server upload_max_filesize / post_max_size, or the file may be corrupted.',
         ]);
         if ($validator->fails()) {
             return responseJson(400, "Bad Request", $validator->errors()->first());
@@ -68,18 +63,30 @@ class CompositionController extends Controller
         return responseJson(200, "success");
     }
 
-    private function uploadErrorMsg($code): string
+    private function checkUploadedFile($field, $rules)
     {
-        return match ($code) {
-            UPLOAD_ERR_INI_SIZE   => 'File size exceeds server limit (upload_max_filesize).',
-            UPLOAD_ERR_FORM_SIZE   => 'File size exceeds the form MAX_FILE_SIZE directive.',
-            UPLOAD_ERR_PARTIAL     => 'The file was only partially uploaded.',
-            UPLOAD_ERR_NO_FILE     => 'No file was uploaded.',
-            UPLOAD_ERR_NO_TMP_DIR  => 'Server missing temporary folder.',
-            UPLOAD_ERR_CANT_WRITE  => 'Failed to write file to disk on server.',
-            UPLOAD_ERR_EXTENSION   => 'A server extension blocked the upload.',
-            default                => 'Unknown upload error (code ' . $code . ').',
-        };
+        $val = Validator::make(request()->all(), [$field => $rules], [
+            $field . '.uploaded' => 'The ' . $field . ' upload failed. Server limit (upload_max_filesize=' . ini_get('upload_max_filesize') . ', post_max_size=' . ini_get('post_max_size') . ') may be too small, or the file is corrupted.',
+        ]);
+        if ($val->fails()) {
+            $msg = $val->errors()->first();
+            if (request()->hasFile($field) && !request()->file($field)->isValid()) {
+                $code = request()->file($field)->getError();
+                $msg .= ' [PHP error code: ' . $code . ' - ';
+                $msg .= match ($code) {
+                    UPLOAD_ERR_INI_SIZE   => 'file exceeds upload_max_filesize',
+                    UPLOAD_ERR_FORM_SIZE   => 'file exceeds MAX_FILE_SIZE',
+                    UPLOAD_ERR_PARTIAL     => 'partial upload',
+                    UPLOAD_ERR_NO_FILE     => 'no file uploaded',
+                    UPLOAD_ERR_NO_TMP_DIR  => 'server missing tmp dir',
+                    UPLOAD_ERR_CANT_WRITE  => 'server disk write failed',
+                    UPLOAD_ERR_EXTENSION   => 'blocked by extension',
+                    default                => 'unknown error',
+                } . ']';
+            }
+            return responseJson(400, "Upload Error", $msg);
+        }
+        return null;
     }
 
     public function update(Request $request, $id = 0)
@@ -87,18 +94,10 @@ class CompositionController extends Controller
         try {
             if ($id > 0) {
 
-                $fileErrors = [];
-                if ($request->hasFile('book') && !$request->file('book')->isValid()) {
-                    $code = $request->file('book')->getError();
-                    $fileErrors[] = 'book: ' . $this->uploadErrorMsg($code);
-                }
-                if ($request->hasFile('cover') && !$request->file('cover')->isValid()) {
-                    $code = $request->file('cover')->getError();
-                    $fileErrors[] = 'cover: ' . $this->uploadErrorMsg($code);
-                }
-                if ($fileErrors) {
-                    return responseJson(400, "Upload Error", implode(' | ', $fileErrors));
-                }
+                $err = $this->checkUploadedFile('book', 'nullable|file|mimes:pdf,doc,docx|max:51200');
+                if ($err) return $err;
+                $err = $this->checkUploadedFile('cover', 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120');
+                if ($err) return $err;
 
                 $validator = Validator::make($request->all(), [
                     'name' => 'required|string|max:254',
@@ -106,6 +105,9 @@ class CompositionController extends Controller
                     'cover' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
                     'book' => 'nullable|file|mimes:pdf,doc,docx|max:51200',
                     'type' => 'required|in:1,2',
+                ], [
+                    'book.uploaded' => 'The book file upload failed. Check server upload_max_filesize / post_max_size, or the file may be corrupted.',
+                    'cover.uploaded' => 'The cover image upload failed. Check server upload_max_filesize / post_max_size, or the file may be corrupted.',
                 ]);
                 if ($validator->fails()) {
                     return responseJson(400, "Bad Request", $validator->errors()->first());

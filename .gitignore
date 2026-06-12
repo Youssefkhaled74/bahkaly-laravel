@@ -1,7 +1,5 @@
 /vendor/
 /node_modules/
-/.env
-/.env.*
 !.env.example
 /storage/framework/cache/data/
 /storage/framework/sessions/
@@ -11,3 +9,4 @@
 .DS_Store
 Thumbs.db
 /app/Http/ServicesLayer/FairbaseServices/
+config.bat
