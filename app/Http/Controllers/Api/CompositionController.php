@@ -41,6 +41,18 @@ class CompositionController extends Controller
 
     public function store(Request $request)
     {
+        $fileErrors = [];
+        if ($request->hasFile('book') && !$request->file('book')->isValid()) {
+            $code = $request->file('book')->getError();
+            $fileErrors[] = 'book: ' . $this->uploadErrorMsg($code);
+        }
+        if ($request->hasFile('cover') && !$request->file('cover')->isValid()) {
+            $code = $request->file('cover')->getError();
+            $fileErrors[] = 'cover: ' . $this->uploadErrorMsg($code);
+        }
+        if ($fileErrors) {
+            return responseJson(400, "Upload Error", implode(' | ', $fileErrors));
+        }
 
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:254',
@@ -56,10 +68,37 @@ class CompositionController extends Controller
         return responseJson(200, "success");
     }
 
+    private function uploadErrorMsg($code): string
+    {
+        return match ($code) {
+            UPLOAD_ERR_INI_SIZE   => 'File size exceeds server limit (upload_max_filesize).',
+            UPLOAD_ERR_FORM_SIZE   => 'File size exceeds the form MAX_FILE_SIZE directive.',
+            UPLOAD_ERR_PARTIAL     => 'The file was only partially uploaded.',
+            UPLOAD_ERR_NO_FILE     => 'No file was uploaded.',
+            UPLOAD_ERR_NO_TMP_DIR  => 'Server missing temporary folder.',
+            UPLOAD_ERR_CANT_WRITE  => 'Failed to write file to disk on server.',
+            UPLOAD_ERR_EXTENSION   => 'A server extension blocked the upload.',
+            default                => 'Unknown upload error (code ' . $code . ').',
+        };
+    }
+
     public function update(Request $request, $id = 0)
     {
         try {
             if ($id > 0) {
+
+                $fileErrors = [];
+                if ($request->hasFile('book') && !$request->file('book')->isValid()) {
+                    $code = $request->file('book')->getError();
+                    $fileErrors[] = 'book: ' . $this->uploadErrorMsg($code);
+                }
+                if ($request->hasFile('cover') && !$request->file('cover')->isValid()) {
+                    $code = $request->file('cover')->getError();
+                    $fileErrors[] = 'cover: ' . $this->uploadErrorMsg($code);
+                }
+                if ($fileErrors) {
+                    return responseJson(400, "Upload Error", implode(' | ', $fileErrors));
+                }
 
                 $validator = Validator::make($request->all(), [
                     'name' => 'required|string|max:254',
